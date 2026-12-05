@@ -426,50 +426,32 @@ def _task(tmp_path: Path) -> cs.CompileTask:
         target=target,
         working_directory="/work/qontinui-studio",
         studio_root="/work/qontinui-studio",
-        workspace_root="/work",
     )
 
 
-def test_the_task_runs_changed_in_an_allocated_worktree_and_studio_runs_no_git(
+def test_the_task_is_a_clock_that_only_asks_coord_to_place_the_compile(
     tmp_path: Path,
 ) -> None:
     task = _task(tmp_path)
     body = task.create_body()
     assert body["name"] == "image-compile-web"
     assert body["task"]["task_type"] == "RemoteAgent"
+    assert body["task"]["working_directory"] == "/work/qontinui-studio"
     prompt = body["task"]["prompt"]
-    assert "/work/qontinui-claude-config/scripts/allocate-worktree.sh" in prompt
-    assert "--repo qontinui-web" in prompt
+    # The one command the clock's session runs: the dispatch, never the compile.
     assert (
-        "compile --target web --slots <W>/frontend/image-slots --changed "
-        "--imagegen-dir <Q>/docker/imagegen --json" in prompt
+        "run exactly once: poetry run --quiet studio --root /work/qontinui-studio "
+        "compile-dispatch --target web ." in prompt
     )
-    # The recipe and LoRA axes are read from a qontinui worktree at origin/main,
-    # allocated beside W and handed back at the end.
-    assert "--repo qontinui " in prompt and "--done --path <Q> --abandon" in prompt
-    # Every stop path ends with the hand-back step, exit 6 included.
-    assert "never stop without it" in prompt
-    # Alt texts are written BEFORE routing; routing reads W against its HEAD.
-    alt = prompt.index("FIRST, if the report's exit_code is 7")
-    route = prompt.index("git status --porcelain -- frontend/public/image-slots")
-    assert alt < route
-    assert (
-        "If it prints nothing, W's publish dir is the same as its HEAD: go to the final step"
-        in prompt
-    )
-    assert "it does not decide what you do next" in prompt
-    assert "files_written" not in prompt
-    final = prompt[prompt.index("FINAL step") :]
-    assert "--done --path <W> --abandon" in final and "--done --path <Q> --abandon" in final
-    assert "gh pr create" in prompt and "--body-file" in prompt
-    assert "Never merge" in prompt and "--done --path <W> --abandon" in prompt
+    assert "never run studio compile" in prompt and "allocate-worktree" not in prompt
+    assert "--changed" not in prompt
     assert body["schedule"] == {"type": "Cron", "value": "30 2 * * *"}
     assert cs.nightly_cron("01:05") == "5 1 * * *"
-    # A pinned manifest allocates nothing for it.
+    # The description names what coord places on, so a --check reader sees it.
+    assert "svc:imagegen" in body["description"] and "gpu:cuda" in body["description"]
+    # A pinned manifest is passed through to the placed session.
     pinned = dataclasses.replace(task, imagegen_dir="/pinned/docker/imagegen").prompt()
-    assert "--imagegen-dir /pinned/docker/imagegen --json" in pinned
-    assert "--repo qontinui-web" in pinned and "--repo qontinui " not in pinned
-    assert "<Q>" not in pinned
+    assert "compile-dispatch --target web --imagegen-dir /pinned/docker/imagegen ." in pinned
 
 
 def test_the_task_installs_by_name_and_reports_drift(tmp_path: Path) -> None:
@@ -500,38 +482,12 @@ def test_compile_schedule_dry_run_cli(tmp_path: Path, studio_root: Path) -> None
 
     (studio_root / "targets").mkdir()
     (studio_root / "targets" / "web.yaml").write_text(TARGET)
-    ws = tmp_path / "ws"
-    (ws / "qontinui-claude-config" / "scripts").mkdir(parents=True)
-    (ws / cs.ALLOCATE).write_text("#!/bin/sh\n")
     r = CliRunner().invoke(
         main,
-        [
-            "--root",
-            str(studio_root),
-            "compile-schedule",
-            "--dry-run",
-            "--workdir",
-            str(tmp_path),
-            "--workspace-root",
-            str(ws),
-        ],
+        ["--root", str(studio_root), "compile-schedule", "--dry-run", "--workdir", str(tmp_path)],
     )
     assert r.exit_code == 0, r.output
-    assert "image-compile-web" in r.output and "--changed" in r.output
-    missing = CliRunner().invoke(
-        main,
-        [
-            "--root",
-            str(studio_root),
-            "compile-schedule",
-            "--dry-run",
-            "--workdir",
-            str(tmp_path),
-            "--workspace-root",
-            str(tmp_path),
-        ],
-    )
-    assert missing.exit_code == 4 and "allocate-worktree.sh" in missing.output
+    assert "image-compile-web" in r.output and "compile-dispatch --target web" in r.output
 
 
 # ---- the SVG marker and the checkout lock -------------------------------------------

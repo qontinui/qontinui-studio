@@ -1290,18 +1290,11 @@ def compile_cmd(
     help="The studio checkout the task runs in (default: this repository's primary checkout).",
 )
 @click.option(
-    "--workspace-root",
-    type=click.Path(file_okay=False, path_type=Path),
-    default=None,
-    help="Holds the repository checkouts and qontinui-claude-config (default: the "
-    "studio checkout's parent).",
-)
-@click.option(
     "--imagegen-dir",
-    type=click.Path(file_okay=False, path_type=Path),
     default=None,
-    help="Pin the image licence manifest (a qontinui checkout's docker/imagegen). Default: the "
-    "task's session allocates a qontinui worktree at origin/main each run.",
+    help="Pin the image licence manifest (a qontinui checkout's docker/imagegen) — a path on "
+    "the device coord places the compile session on. Default: that session allocates a "
+    "qontinui worktree at origin/main each run.",
 )
 @click.option("--runner", envvar="QONTINUI_RUNNER_URL", default=None, help="Runner base URL.")
 @click.pass_obj
@@ -1312,12 +1305,13 @@ def compile_schedule(
     at: str,
     disabled: bool,
     workdir: Path | None,
-    workspace_root: Path | None,
-    imagegen_dir: Path | None,
+    imagegen_dir: str | None,
     runner: str | None,
 ) -> None:
     """Register the overnight `studio compile --changed` for one target in the
-    Qontinui runner's own scheduler (never an OS cron). Exit 0 done, 1 absent
+    Qontinui runner's own scheduler (never an OS cron). The task is the clock:
+    each night it runs `studio compile-dispatch`, and coord places the compile
+    session on a device that serves image generation. Exit 0 done, 1 absent
     (--check), 2 UNKNOWN, 3 conflict, 4 usage."""
     from qontinui_studio import pulse_schedule as ps
     from qontinui_studio.compiler import schedule as cs
@@ -1328,27 +1322,19 @@ def compile_schedule(
                 ps.EXIT_USAGE, "pass --install, --check, --uninstall or --dry-run"
             )
         target = _compile_target(obj, target_id)
+        from qontinui_studio.compiler.dispatch import imagegen_dir_problem
+
+        if (problem := imagegen_dir_problem(imagegen_dir)) is not None:
+            raise ps.ScheduleError(ps.EXIT_USAGE, problem)
         cwd = (workdir or _primary_checkout()).resolve()
-        ws = (workspace_root or cwd.parent).resolve()
-        if verb in ("install", "dry-run") and not cs.allocator_present(ws):
-            raise ps.ScheduleError(
-                ps.EXIT_USAGE,
-                f"{ws} holds no {cs.ALLOCATE}; pass --workspace-root (the task's session "
-                "allocates its worktree with it)",
-            )
         intended = cs.CompileTask(
             target=target,
             working_directory=str(cwd),
             studio_root=str(obj.root),
-            workspace_root=str(ws),
             cron=cs.nightly_cron(at),
             enabled=not disabled,
-            imagegen_dir=str(imagegen_dir.resolve()) if imagegen_dir is not None else None,
+            imagegen_dir=imagegen_dir,
         )
-        if imagegen_dir is not None and not (imagegen_dir / "manifest.yaml").is_file():
-            raise ps.ScheduleError(
-                ps.EXIT_USAGE, f"--imagegen-dir {imagegen_dir} holds no manifest.yaml"
-            )
         if verb == "dry-run":
             click.echo(cs.dry_run(intended))
             return
@@ -1364,6 +1350,44 @@ def compile_schedule(
     except ps.ScheduleError as e:
         click.echo(f"compile-schedule: {e}", err=True)
         sys.exit(e.code)
+
+
+@main.command("compile-dispatch")
+@click.option("--target", "target_id", default=None, help="Compile target id (targets/*.yaml).")
+@click.option(
+    "--imagegen-dir",
+    default=None,
+    help="Passed to the placed session: a docker/imagegen path on the device coord picks.",
+)
+@click.option("--dry-run", is_flag=True, help="Print the register-gate body; no network.")
+@click.pass_obj
+def compile_dispatch(
+    obj: Obj, target_id: str | None, imagegen_dir: str | None, dry_run: bool
+) -> None:
+    """Ask coord to run `/image-compile <target> --changed --unattended` on a
+    device advertising svc:imagegen and gpu:cuda (a gate continuation with
+    required_capabilities). What the nightly compile-schedule task runs. Exit
+    0 dispatched (read back), 2 UNKNOWN, 3 refused, 4 usage, 5 not stacked (an
+    earlier night's dispatch still waits for a capable device)."""
+    from datetime import UTC, datetime
+
+    from qontinui_studio.compiler import dispatch as cd
+
+    target = _compile_target(obj, target_id)
+    if (problem := cd.imagegen_dir_problem(imagegen_dir)) is not None:
+        # Not click's UsageError: its exit 2 is this command's UNKNOWN.
+        click.echo(f"compile-dispatch: {problem}", err=True)
+        sys.exit(cd.EXIT_USAGE)
+    if dry_run:
+        body = cd.register_body(target, datetime.now(UTC), imagegen_dir)
+        click.echo(
+            f"POST /coord/work-units/{cd.work_unit_slug(target)}/register-gate\n"
+            + json.dumps(body, indent=2)
+        )
+        return
+    outcome = cd.CoordDispatcher().dispatch(target, imagegen_dir)
+    click.echo(f"compile-dispatch {target.id}: {outcome.message}")
+    sys.exit(outcome.code)
 
 
 def run() -> None:

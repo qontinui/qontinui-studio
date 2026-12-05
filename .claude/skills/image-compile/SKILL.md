@@ -64,6 +64,73 @@ the repository (`owner/name`), where its slot specs live in a checkout
 5. When nothing was written, hand the worktree back:
    `bash <workspace-root>/qontinui-claude-config/scripts/allocate-worktree.sh --done --path <W> --abandon`.
 
-The overnight re-render (`studio compile --changed`) is the runner-scheduler task
-`studio compile-schedule --target <id> --install` registers; it follows these
-same steps unattended.
+## Unattended (`<id> --changed --unattended [--imagegen-dir <dir>]`)
+
+The overnight re-render. `studio compile-schedule --target <id> --install`
+registers a runner-scheduler task that is only a clock: each night it runs
+`studio compile-dispatch`, which registers a coord gate whose continuation is
+this skill with these arguments and `required_capabilities: ["svc:imagegen",
+"gpu:cuda"]` (plan Phase 25 step 2). Coord placed you on a device that
+advertises both, and allocated a qontinui-studio worktree as your working
+directory (call it S) so this skill resolved. Nobody reads your output live:
+follow these steps exactly, and every path that stops after step 1 — a
+refusal, an exit code that says stop, nothing written, or the PR opened — ends
+with the FINAL step. Never stop without it.
+
+0. WS is this device's workspace root: the directory holding
+   `qontinui-claude-config`. Coord asked the runner for a qontinui-studio
+   worktree as your working directory (S). When the runner granted one, S is
+   `<WS>/<allocation dir>/<agent>/qontinui-studio` and WS is three levels above
+   it; when it fell back (worktree mode off, or the acquire failed), your
+   working directory is WS itself. Decide which by looking: WS is the first of
+   your working directory and its third ancestor that holds
+   `qontinui-claude-config/scripts/allocate-worktree.sh`. If neither does,
+   report it and stop (nothing is allocated yet). Then confirm
+   `<WS>/qontinui-studio/pyproject.toml` exists; if not, report it and stop. P
+   is `<WS>/qontinui-studio` (the primary studio checkout: its `.studio/` holds
+   this device's library); read `<P>/targets/<id>.yaml` for the target's
+   `repo`, `slots_dir` and `publish_dir`. S, when there is one, was
+   allocated for this session by coord's continuation, not by you: never
+   change it and never `--done` it — its hand-back is the runner's and coord's,
+   not this procedure's.
+1. Run exactly once:
+   `bash <WS>/qontinui-claude-config/scripts/allocate-worktree.sh --root <WS> --repo <repo name> --intent "studio compile --changed: overnight image-slot re-render for <repo>"`.
+   W is the path and B the branch on its line for the repo. If it refuses,
+   report its message and go to the FINAL step.
+1b. With `--imagegen-dir <dir>` given, the manifest is pinned there: allocate
+   nothing for it (IMG = that dir). Otherwise run exactly once the same
+   command with `--repo qontinui`; Q is the path on its line and
+   IMG = `<Q>/docker/imagegen` (origin/main: the image licence manifest and
+   recipes the recipe and LoRA axes are read from). If it refuses, go to the
+   FINAL step: without the manifest those axes are UNKNOWN. Either way, if
+   `<IMG>/manifest.yaml` does not exist, report it and go to the FINAL step.
+2. From P run:
+   `poetry run --quiet studio --root <P> compile --target <id> --slots <W>/<slots_dir> --changed --imagegen-dir <IMG> --json`.
+   It writes `<P>/.studio/compile/<id>/report.json` and `evidence.md`. FIRST,
+   if the report's `exit_code` is 7 and some slot is `awaiting_alt_text`: open
+   each such slot's derivative files listed in the report, write one factual alt
+   text per slot describing exactly that image, save them as
+   `{"<slot id>": {"asset_sha256": "<the slot pick asset_sha256>", "text": "<alt text>"}}`
+   in a file outside W, and run the step 2 command once more with
+   `--alt-texts <that file>`. Leave every other status for an interactive
+   session; do not author SVGs or change icons. The exit code says why nothing
+   more happened (6 = image generation switched off or refused; 3 = deferred,
+   busy or failed, resumed on a later run), but it does not decide what you do
+   next: step 3 does.
+3. In W, run `git status --porcelain -- <publish_dir>`. If it prints nothing,
+   W's publish dir is the same as its HEAD: go to the FINAL step. Otherwise go
+   to step 4 (whatever the exit code: a refusal can come after slots were
+   written).
+4. In W, run `git status`: only files under `<publish_dir>` may have changed; if
+   anything else changed, report it and go to the FINAL step. Stage only
+   `<publish_dir>`, commit with the message
+   `feat(images): re-render stale image slots (studio compile --changed)`, push
+   with `git push -u origin B`, and open the PR with
+   `gh pr create --base main --head B --title "feat(images): re-render stale image slots for <id>" --body-file <P>/.studio/compile/<id>/evidence.md`.
+   Report the PR URL.
+
+FINAL (on every path): with `A` = `bash <WS>/qontinui-claude-config/scripts/allocate-worktree.sh --root <WS> --done --path`:
+if you opened the PR from W, run `A <W>`; otherwise `A <W> --abandon`. If Q was
+allocated, `A <Q> --abandon` (you never change Q). Never merge the PR, never
+force-push, never touch a file outside W except the alt-text JSON, and never
+run studio compile without `--changed`.

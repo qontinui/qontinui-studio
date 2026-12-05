@@ -1069,10 +1069,23 @@ runs no git or gh: the session commits the publish dir and opens the PR (the
 
 **Overnight.** `studio compile-schedule --target <id> --install` registers one
 runner-scheduler task, `image-compile-<id>` (`--check`, `--uninstall`,
-`--dry-run`; never an OS cron). Nightly it spawns an agent session that allocates
-a worktree of the target and one of qontinui at origin/main (its `docker/imagegen`
-is the recipe and LoRA source; `--imagegen-dir` pins one instead), runs `studio
-compile --changed`, and opens the PR when anything changed; the facade defers bulk work outside its window and the batch resumes.
+`--dry-run`; never an OS cron). The task is only the clock: nightly its short
+session runs `studio compile-dispatch --target <id>`, which registers a coord
+gate (anchored on work unit `image-compile-<id>`) whose continuation runs
+`/image-compile <id> --changed --unattended` with `required_capabilities:
+["svc:imagegen", "gpu:cuda"]`. Coord places that session on a device whose
+runner advertises both (plan Phase 25 step 2) — never on whichever runner the
+clock fired on — and with no such device online it raises a notify alert
+instead of spawning. The placed session allocates a worktree of the target and
+one of qontinui at origin/main (its `docker/imagegen` is the recipe and LoRA
+source; `--imagegen-dir` pins one instead, a path on the placed device), runs
+`studio compile --changed` from that device's primary studio checkout, and
+opens the PR when anything changed; the facade defers bulk work outside its
+window and the batch resumes. The procedure is the skill's "Unattended"
+section. `compile-dispatch` exits 0 only once the gate is read back from
+coord (2 UNKNOWN, 3 refused, 4 usage, 5 not stacked: an earlier night's dispatch
+still waits for a capable device, so it withdraws its own gate rather than run
+the compile twice); `--dry-run` prints the register-gate body.
 
 ## Development
 

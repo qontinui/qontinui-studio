@@ -1,27 +1,24 @@
-"""The overnight re-render (plan 2026-10-13 Phase 19 step 6): one task per
-compile target, named ``image-compile-<target>``, in the Qontinui RUNNER's own
-scheduler — never an OS cron, a systemd timer or a CI schedule.
+"""The overnight re-render (plan 2026-10-13 Phase 19 step 6; placed by coord
+since Phase 25 step 2): one task per compile target, named
+``image-compile-<target>``, in the Qontinui RUNNER's own scheduler — never an
+OS cron, a systemd timer or a CI schedule.
 
 A change to the imagery treatment, an exemplar set or a house LoRA (or a
 recipe) leaves bindings stale; ``studio compile --changed`` finds exactly
 those and re-renders them as a BULK job, which the image facade defers outside
-its bulk window (a typed ``deferred``; the batch resumes on the next run). The
-task fires nightly and spawns an agent session (a ``RemoteAgent`` task, the
-same shape as the weekly pulse's) that:
+its bulk window (a typed ``deferred``; the batch resumes on the next run).
 
-1. allocates a worktree of the target's repository (``allocate-worktree.sh``),
-   and one of qontinui at origin/main for the image licence manifest and
-   recipes (``docker/imagegen``) — unless the task pins a manifest directory —
-   so the recipe and LoRA axes are read, not UNKNOWN, and a recipe or house
-   LoRA change re-renders what it touched;
-2. runs ``studio compile --changed --imagegen-dir <that docker/imagegen>``
-   against the target's worktree, which writes derivatives and the manifest
-   there and the PR evidence beside the studio's state;
-3. when anything was written, commits ONLY the publish dir, pushes and opens
-   the PR with the evidence as its body — the merge train lands it like any
-   other PR; when nothing was written, hands the worktree back.
+The task is only the CLOCK. Nightly it spawns a short agent session (a
+``RemoteAgent`` task, the same shape as the weekly pulse's) whose one action is
+``studio compile-dispatch --target <id>``: that registers a coord gate whose
+continuation runs ``/image-compile <id> --changed --unattended`` and requests
+``required_capabilities`` ``svc:imagegen`` + ``gpu:cuda``
+(:mod:`qontinui_studio.compiler.dispatch`). Coord places the compile session on
+a device that serves image generation — not on whichever runner the clock
+fired on — and the skill's Unattended section is the procedure that session
+follows (allocate worktrees, compile, open the PR, hand back).
 
-Studio itself runs no git or gh; the spawned session does, as the plan's step
+Studio itself runs no git or gh; the placed session does, as the plan's step
 4 requires. The image-generation dial governs every provider call that run
 makes, so ``off`` stops it before any.
 
@@ -35,9 +32,9 @@ import json
 import re
 import shlex
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
+from qontinui_studio.compiler.dispatch import REQUIRED_CAPABILITIES
 from qontinui_studio.compiler.target import CompileTarget
 from qontinui_studio.pulse_schedule import EXIT_USAGE, ScheduleError
 
@@ -46,11 +43,9 @@ TASK_PREFIX = "image-compile-"
 #: defer bulk work. Outside it the facade answers ``deferred`` and the batch
 #: resumes on the next run.
 DEFAULT_CRON = "30 2 * * *"
-MAX_TURNS = 80
-TIMEOUT_SECONDS = 4 * 3600
-ALLOCATE = "qontinui-claude-config/scripts/allocate-worktree.sh"
-# The repository holding the image licence manifest and recipes (docker/imagegen).
-QONTINUI_REPO = "qontinui"
+#: The launcher session runs one command and reports it.
+MAX_TURNS = 10
+TIMEOUT_SECONDS = 15 * 60
 
 
 def task_name(target: CompileTarget) -> str:
@@ -70,17 +65,15 @@ class CompileTask:
     """The task body ``studio compile-schedule`` installs for one target."""
 
     target: CompileTarget
-    # The studio checkout the session runs `poetry run studio` in.
+    # The studio checkout the launcher session runs `poetry run studio` in.
     working_directory: str
-    # The studio project (`--root`): providers.yaml, sites/, targets/, .studio/.
+    # The studio project (`--root`): targets/ is read from it.
     studio_root: str
-    # The directory holding the repository checkouts and qontinui-claude-config.
-    workspace_root: str
     cron: str = DEFAULT_CRON
     enabled: bool = True
-    # A pinned image licence manifest directory (a qontinui checkout's
-    # docker/imagegen). None: the session allocates a qontinui worktree at
-    # origin/main each run and reads it there.
+    # A pinned image licence manifest directory, passed through to the placed
+    # session: a path on the device coord places it on. None: that session
+    # allocates a qontinui worktree at origin/main each run and reads it there.
     imagegen_dir: str | None = None
 
     @property
@@ -91,94 +84,39 @@ class CompileTask:
     def description(self) -> str:
         return (
             f"Overnight image-slot re-render for {self.target.repo} (plan "
-            "2026-10-13-image-generation-and-visual-judgment, Phase 19 step 6): `studio compile "
-            "--changed` in an allocated worktree, then a PR when anything changed. Managed by "
+            "2026-10-13-image-generation-and-visual-judgment, Phase 19 step 6, placed by coord "
+            "per Phase 25 step 2): `studio compile-dispatch` asks coord to run /image-compile "
+            f"--changed on a device advertising {', '.join(REQUIRED_CAPABILITIES)}. Managed by "
             "qontinui-studio `studio compile-schedule`; --check reports an edit made here as "
             "drift and --install reverts it."
         )
 
-    def _allocate(self, repo_name: str) -> str:
-        ws = self.workspace_root
-        return shlex.join(
-            [
-                "bash",
-                f"{ws}/{ALLOCATE}",
-                "--root",
-                ws,
-                "--repo",
-                repo_name,
-                "--intent",
-                f"studio compile --changed: overnight image-slot re-render for {self.target.repo}",
-            ]
-        )
+    def command(self) -> str:
+        cmd = [
+            "poetry",
+            "run",
+            "--quiet",
+            "studio",
+            "--root",
+            self.studio_root,
+            "compile-dispatch",
+            "--target",
+            self.target.id,
+        ]
+        if self.imagegen_dir is not None:
+            cmd += ["--imagegen-dir", self.imagegen_dir]
+        return shlex.join(cmd)
 
     def prompt(self) -> str:
-        t = self.target
-        repo_name = t.repo.split("/", 1)[1]
-        ws = self.workspace_root
-        done = f"bash {ws}/{ALLOCATE} --done --path"
-        report = f"{self.studio_root}/.studio/compile/{t.id}/report.json"
-        evidence = f"{self.studio_root}/.studio/compile/{t.id}/evidence.md"
-        if self.imagegen_dir is not None:
-            imagegen = shlex.quote(self.imagegen_dir)
-            manifest_step = (
-                f"Step 1b: the image licence manifest is pinned at {self.imagegen_dir}; "
-                "allocate nothing for it."
-            )
-            release_q = ""
-            replaced = "<W>"
-        else:
-            imagegen = "<Q>/docker/imagegen"
-            manifest_step = (
-                f"Step 1b: run exactly once: {self._allocate(QONTINUI_REPO)} . Q is the path "
-                f"on its line for {QONTINUI_REPO} (origin/main: the image licence manifest and "
-                "recipes the recipe and LoRA axes are read from). If it refuses, go to the "
-                "final step: without the manifest those axes are UNKNOWN."
-            )
-            release_q = f" Then, if Q was allocated: {done} <Q> --abandon (you never change Q)."
-            replaced = "<W> and <Q>"
-        compile_cmd = (
-            f"poetry run --quiet studio --root {shlex.quote(self.studio_root)} compile "
-            f"--target {t.id} --slots <W>/{t.slots_dir.as_posix()} --changed "
-            f"--imagegen-dir {imagegen} --json"
-        )
         return " ".join(
             [
-                f"You re-render stale image slots of {t.repo} (studio compile target '{t.id}').",
-                "Every path that stops after step 1 — a refusal, an exit code that says stop, "
-                "nothing written, or the PR opened — ends with the FINAL step; never stop "
-                "without it.",
-                f"Step 1: run exactly once: {self._allocate(repo_name)} . It prints '<repo> "
-                f"<path> <branch>' lines; W is the path and B the branch on the line for "
-                f"{repo_name}. If it refuses, stop and report its message (nothing to hand back).",
-                manifest_step,
-                f"Step 2: from this working directory run: {compile_cmd} (with {replaced} "
-                f"replaced). It writes {report} and {evidence}. FIRST, if the report's "
-                "exit_code is 7 and some slot is in status awaiting_alt_text: open each such "
-                "slot's derivative files listed in the report, write one factual alt text per "
-                "slot describing exactly that image, save them as JSON "
-                '{"<slot id>": {"asset_sha256": "<the slot pick asset_sha256>", "text": '
-                '"<alt text>"}} in a file outside W, and run the step 2 command once more '
-                "with --alt-texts <that file>. Leave every other status for an interactive "
-                "session; do not author SVGs or change icons. The exit code says why nothing "
-                "more happened (6 = image generation switched off or refused; 3 = deferred, "
-                "busy or failed, resumed on a later run), but it does not decide what you do "
-                "next: step 3 does.",
-                f"Step 3: in W, run git status --porcelain -- {t.publish_dir.as_posix()} . "
-                "If it prints nothing, W's publish dir is the same as its HEAD: go to the final "
-                "step. Otherwise go to step 4 (whatever the exit code: a refusal can come after "
-                "slots were written).",
-                f"Step 4: in W, run git status: only files under {t.publish_dir.as_posix()} "
-                "may have changed; if anything else changed, report it and go to the final "
-                f"step. Stage only {t.publish_dir.as_posix()}, commit with the message "
-                "'feat(images): re-render stale image slots (studio compile --changed)', push "
-                "B with git push -u origin B, and open the PR with gh pr create --base main "
-                f"--head B --title 'feat(images): re-render stale image slots for {t.id}' "
-                f"--body-file {evidence} . Report the PR URL.",
-                f"FINAL step (on every path): if you opened the PR from W, run {done} <W> ; "
-                f"otherwise run {done} <W> --abandon .{release_q}",
-                "Never merge the PR, never force-push, never touch a file outside W except the "
-                "alt-text JSON, and never run studio compile without --changed.",
+                f"You launch the nightly image-slot re-render of {self.target.repo} (studio "
+                f"compile target '{self.target.id}'). You do NOT compile here: coord places the "
+                "compile session on a device that serves image generation.",
+                f"From this working directory run exactly once: {self.command()} .",
+                "Report its output and exit code verbatim (0 = dispatched, 2 = UNKNOWN, 3 = "
+                "refused, 5 = an earlier dispatch still waits for a capable device) and stop. "
+                "Never retry it, never run studio compile, never touch git.",
             ]
         )
 
@@ -218,7 +156,3 @@ def dry_run(intended: CompileTask) -> str:
             json.dumps(intended.update_body(), indent=2),
         ]
     )
-
-
-def allocator_present(workspace_root: Path) -> bool:
-    return (workspace_root / ALLOCATE).is_file()
