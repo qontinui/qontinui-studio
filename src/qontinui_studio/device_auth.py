@@ -112,6 +112,9 @@ class OwnerProof:
 
     credential: Credential | None
     note: str
+    # True when the probe got no usable answer: the owner is UNKNOWN, which a
+    # caller must not read as "refuted".
+    unknown: bool = False
 
 
 def prove_owner(
@@ -133,7 +136,9 @@ def prove_owner(
         try:
             resp = http.get(url, headers={"Authorization": f"Bearer {cred.token}"})
         except httpx.HTTPError as e:
-            return OwnerProof(None, f"the owner probe did not answer ({type(e).__name__}): UNKNOWN")
+            return OwnerProof(
+                None, f"the owner probe did not answer ({type(e).__name__}): UNKNOWN", unknown=True
+            )
         claims = jwt_claims(cred.token) or {}
         tenant = claims.get("tenant_id")
         if resp.status_code == 200:
@@ -145,7 +150,9 @@ def prove_owner(
             passed.append(f"{cred.source}: coord answered HTTP {resp.status_code}")
             continue
         return OwnerProof(
-            None, f"the owner probe answered HTTP {resp.status_code}; the owner is UNKNOWN"
+            None,
+            f"the owner probe answered HTTP {resp.status_code}; the owner is UNKNOWN",
+            unknown=True,
         )
     return OwnerProof(
         None,

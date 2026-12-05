@@ -204,9 +204,8 @@ class CoordDispatcher:
     def dispatch(self, target: CompileTarget, imagegen_dir: str | None = None) -> DispatchOutcome:
         proof = prove_owner(self.http, self.coord_url, target.repo, self.credentials)
         if proof.credential is None:
-            # prove_owner says UNKNOWN when the probe got no usable answer: an
-            # outage is not a refusal.
-            code = EXIT_UNKNOWN if "UNKNOWN" in proof.note else EXIT_REFUSED
+            # An unanswered owner probe is an outage, not a refusal.
+            code = EXIT_UNKNOWN if proof.unknown else EXIT_REFUSED
             return DispatchOutcome(code, f"no dispatch: {proof.note}")
         cred = proof.credential
         slug = work_unit_slug(target)
@@ -295,6 +294,18 @@ class CoordDispatcher:
                 gate_id,
             )
         # Not a success: a night whose compile never runs must not read green.
+        try:
+            row = resp.json()
+        except ValueError:
+            row = None
+        state = row.get("verdict") if isinstance(row, dict) else None
+        if state is not None and state != "withdrawn":
+            return DispatchOutcome(
+                EXIT_UNKNOWN,
+                f"gate {gate_id} duplicates a pending dispatch and its withdraw left it {state!r}; "
+                "two compiles may run",
+                gate_id,
+            )
         return DispatchOutcome(
             EXIT_PENDING,
             f"NOT STACKED: {reason}, so no compile is placed tonight (gate {gate_id} withdrawn; "

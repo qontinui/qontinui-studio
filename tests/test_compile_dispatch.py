@@ -359,3 +359,12 @@ def test_a_pinned_manifest_with_whitespace_cannot_travel(studio_root: Path, bad:
         main, ["--root", str(studio_root), "compile-dispatch", "--dry-run", "--imagegen-dir", bad]
     )
     assert r.exit_code == cd.EXIT_USAGE and "whitespace" in r.output
+
+
+@respx.mock
+def test_a_withdraw_that_leaves_the_gate_open_is_unknown(tmp_path: Path) -> None:
+    respx.post(f"{COORD}/coord/gates/{GATE}/withdraw").mock(
+        return_value=httpx.Response(200, json={"gate_id": GATE, "verdict": "open"})
+    )
+    out = _armed(tmp_path, GOOD, ["continuation_duplicates_pending: [check_intent] 1 pending"])
+    assert out.code == cd.EXIT_UNKNOWN and "two compiles may run" in out.message
