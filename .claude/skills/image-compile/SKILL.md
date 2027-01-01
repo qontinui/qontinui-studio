@@ -1,6 +1,6 @@
 ---
 name: image-compile
-description: Compile a consumer repository's image slots with qontinui-studio — allocate a worktree of the repo, run `studio compile` against its frontend/image-slots specs (generate, choose, write derivatives and studio-manifest.json through the D5/D6/D7 gates), then commit only the publish dir and open the PR with the evidence studio wrote. Studio runs no git or gh; this session does. Argument is the compile target id (targets/<id>.yaml).
+description: Compile a consumer repository's image slots with qontinui-studio — allocate a worktree of the repo, run `studio compile` against its frontend/image-slots specs (generate, choose, write derivatives and studio-manifest.json through the D5/D6/D7 gates), then commit only the publish dir and the app's recompiled design record and open the PR with the evidence studio wrote. Studio runs no git or gh; this session does. Argument is the compile target id (targets/<id>.yaml).
 ---
 
 # image-compile
@@ -52,7 +52,8 @@ the repository (`owner/name`), where its slot specs live in a checkout
      UNKNOWN, never as fresh.
 4. When the report says `files_written: true`: in W, `git status` must show
    changes only under `<publish_dir>` (and any SVG you authored under
-   `<slots_dir>`). Commit those, push B, and open the PR with the evidence as its
+   `<slots_dir>`). Then run "Recompile the app's design record" below, commit
+   those files with the record, push B, and open the PR with the evidence as its
    body:
 
    ```bash
@@ -63,6 +64,29 @@ the repository (`owner/name`), where its slot specs live in a checkout
    The merge train lands it like any other PR. Never merge it yourself.
 5. When nothing was written, hand the worktree back:
    `bash <workspace-root>/qontinui-claude-config/scripts/allocate-worktree.sh --done --path <W> --abandon`.
+
+## Recompile the app's design record
+
+An app that keeps its style and media in the design-kit layout lists every
+published slot in `design/compiled.json`, which it compiles from
+`studio-manifest.json`. A publish changes that manifest, so the record is stale
+and the app's `design-kit compile --check` fails until it is compiled again. APP
+is the directory that holds both `<slots_dir>` and `design/` (in qontinui-web:
+`<W>/frontend`). When `<APP>/design/compiled.json` does not exist, the app has
+no record: skip this. Otherwise, with the kit version the app pins:
+
+```bash
+kit=$(mktemp -d)
+cp <APP>/design/kit/package.json <APP>/design/kit/package-lock.json "$kit"/
+npm ci --prefix "$kit" --no-audit --no-fund
+(cd <APP> && "$kit"/node_modules/.bin/design-kit compile --root . --out src/config)
+```
+
+`--out` is the app's own: take it from its CI step that runs `compile --check`
+(in qontinui-web, `.github/workflows/design-guide.yml`). `git status` must now
+also show `<APP>/design/compiled.json`, and no other new change. Commit it with
+the slots. If the compile exits non-zero, or changes another file, report it and
+open no PR.
 
 ## Unattended (`<id> --changed --unattended [--imagegen-dir <dir>]`)
 
@@ -122,8 +146,10 @@ with the FINAL step. Never stop without it.
    to step 4 (whatever the exit code: a refusal can come after slots were
    written).
 4. In W, run `git status`: only files under `<publish_dir>` may have changed; if
-   anything else changed, report it and go to the FINAL step. Stage only
-   `<publish_dir>`, commit with the message
+   anything else changed, report it and go to the FINAL step. Then run
+   "Recompile the app's design record" above (if it fails, go to the FINAL
+   step). Stage only `<publish_dir>` and, when it changed,
+   `<APP>/design/compiled.json`, commit with the message
    `feat(images): re-render stale image slots (studio compile --changed)`, push
    with `git push -u origin B`, and open the PR with
    `gh pr create --base main --head B --title "feat(images): re-render stale image slots for <id>" --body-file <P>/.studio/compile/<id>/evidence.md`.
@@ -132,5 +158,6 @@ with the FINAL step. Never stop without it.
 FINAL (on every path): with `A` = `bash <WS>/qontinui-claude-config/scripts/allocate-worktree.sh --root <WS> --done --path`:
 if you opened the PR from W, run `A <W>`; otherwise `A <W> --abandon`. If Q was
 allocated, `A <Q> --abandon` (you never change Q). Never merge the PR, never
-force-push, never touch a file outside W except the alt-text JSON, and never
+force-push, never touch a file outside W except the alt-text JSON and the
+temporary directory the design kit is installed in, and never
 run studio compile without `--changed`.

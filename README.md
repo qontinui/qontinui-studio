@@ -1070,6 +1070,14 @@ capture matrix) and per-slot values (Phase 15) are typed UNKNOWN
 runs no git or gh: the session commits the publish dir and opens the PR (the
 `image-compile` skill).
 
+**A publish into qontinui-web also runs `design-kit compile` there, once that
+repo has a `frontend/design/compiled.json`.** Until then the session skips this
+step. The file lists the published slots, read from `studio-manifest.json`, so a
+publish makes it stale and that repo's
+`design-kit compile --check` fails. The session then recompiles it with the kit
+version qontinui-web pins and commits it with the slots: the skill's "Recompile
+the app's design record".
+
 **Overnight.** `studio compile-schedule --target <id> --install` registers one
 runner-scheduler task, `image-compile-<id>` (`--check`, `--uninstall`,
 `--dry-run`; never an OS cron). The task is only the clock: nightly its short

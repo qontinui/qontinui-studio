@@ -18,7 +18,7 @@ src/api/          the studio scene API — the only thing scenes import (besides
   text-coverage.ts, glyph-coverage.ts   which characters the bundled fonts can draw
   timeline.ts     trace -> beats on a frame timeline
   motion.ts       easings, interpolate, progress: pure functions of numbers
-  tokens.ts       vendored design tokens (see "Design tokens")
+  tokens.ts       copies of the design tokens (see "Design source and media")
   engine.ts       EngineAdapter / PlayerEmbedProps — the engine seam (D7)
   scene-root.tsx  what every adapter renders: canvas + scene + mode label
   composition.ts  compositions -> a playable program (segments, narration warp, omitted b-roll)
