@@ -27,7 +27,8 @@ for cp in covered:
         ranges.append([cp, cp])
 
 digests = {
-    name: hashlib.sha256((ROOT / "assets/media/fonts" / name).read_bytes()).hexdigest() for name in FONTS
+    name: hashlib.sha256((ROOT / "assets/media/fonts" / name).read_bytes()).hexdigest()
+    for name in FONTS
 }
 
 lines = [
