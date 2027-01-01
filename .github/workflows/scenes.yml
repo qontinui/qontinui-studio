@@ -26,6 +26,8 @@ on:
   pull_request:
     paths:
       - "scenes/**"
+      # tests/unit/design-source.test.ts reads it.
+      - "style/guide.yaml"
       - ".github/workflows/scenes.yml"
 
 permissions:
@@ -88,6 +90,40 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+      # The design source and the list of pictures and fonts (scenes/README.md
+      # "Design source and media"). The kit is installed outside scenes/, so it
+      # is never a dependency of the package.
+      - name: Install design-kit (pinned by scenes/design/kit/package-lock.json)
+        run: |
+          set -euo pipefail
+          kit="$RUNNER_TEMP/design-kit"
+          mkdir -p "$kit"
+          cp design/kit/package.json design/kit/package-lock.json "$kit"/
+          npm ci --prefix "$kit" --no-audit --no-fund
+          echo "DESIGN_KIT=$kit/node_modules/.bin/design-kit" >> "$GITHUB_ENV"
+      - name: Design source is compiled (compile --check)
+        env:
+          DESIGN_KIT_CACHE: ${{ runner.temp }}/design-kit-cache
+        run: |
+          "$DESIGN_KIT" compile --check --root .
+      # With a base, a file that is new must state its origin and licence. A
+      # push to main has no base.
+      - name: Every picture and font is listed (assets check)
+        env:
+          PR_BASE: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          base=""
+          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
+            pull_request:*) base="$PR_BASE" ;;
+            push:refs/heads/merge-candidate*) base=main ;;
+          esac
+          if [ -n "$base" ]; then
+            git fetch --no-tags --depth=1 origin "+refs/heads/$base:refs/remotes/origin/$base"
+            "$DESIGN_KIT" assets check --root . --base "origin/$base"
+          else
+            "$DESIGN_KIT" assets check --root .
+          fi
 
   golden-frame:
     name: golden-frame
