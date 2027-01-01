@@ -6,7 +6,7 @@
  *   exact `@remotion/renderer` version in package.json (`ensureBrowser`);
  * - software GL (`swangle`), so the GPU of the machine does not matter;
  * - a fixed frame rate (`STUDIO_FPS`) and frame-seeked rendering;
- * - fonts bundled from `assets/fonts/`, never fetched from the web, and the
+ * - fonts bundled from `assets/media/fonts/`, never fetched from the web, and the
  *   browser started under the studio's own fontconfig (`fontconfig/fonts.conf`:
  *   no system fonts, fixed antialiasing/hinting) instead of the machine's.
  *   Frames were byte-identical on the Debian dev host and a local ubuntu:24.04
@@ -124,7 +124,7 @@ async function emptyOwnDirectory(dir: string): Promise<void> {
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const ENTRY_POINT = path.join(PACKAGE_ROOT, "src/adapters/remotion/entry.ts");
-const PUBLIC_DIR = path.join(PACKAGE_ROOT, "assets");
+const PUBLIC_DIR = path.join(PACKAGE_ROOT, "assets/media");
 const FONTCONFIG_FILE = path.join(PACKAGE_ROOT, "fontconfig/fonts.conf");
 
 const CHROMIUM_OPTIONS: ChromiumOptions = { gl: "swangle" };

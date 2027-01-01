@@ -3,7 +3,7 @@
  * into `@qontinui/design-tokens` (plan D4); then this becomes an import.
  *
  * The family is the bundled Inter 4.1, full character set (SIL OFL 1.1,
- * `assets/fonts/`, from `inter-ui@4.1.1`), loaded by
+ * `assets/media/fonts/`, from `inter-ui@4.1.1`), loaded by
  * the engine adapter before the first frame. No web font is fetched at render
  * time, so text rasterises identically on every run.
  */
@@ -14,7 +14,7 @@ export const FONT_FAMILY = "Studio Inter";
 /** CSS font-family stack. The generic fallback is never expected to be hit. */
 export const fontStack = `"${FONT_FAMILY}", sans-serif`;
 
-/** Font files bundled under `assets/fonts/`, keyed by weight. */
+/** Font files bundled under `assets/media/fonts/`, keyed by weight. */
 export const fontFiles = [
   { weight: 400, file: "fonts/Inter-Regular.woff2" },
   { weight: 600, file: "fonts/Inter-SemiBold.woff2" },

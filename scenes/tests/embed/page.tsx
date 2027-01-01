@@ -54,7 +54,7 @@ async function main() {
   const container = document.getElementById("root") as HTMLElement;
   container.style.width = `${PLAYER_WIDTH[aspect]}px`;
   const player = (
-    <StudioPlayer scene={scene} trace={trace} aspect={aspect} assetBaseUrl="/assets" autoPlay={autoPlay} controls={controls} />
+    <StudioPlayer scene={scene} trace={trace} aspect={aspect} assetBaseUrl="/assets/media" autoPlay={autoPlay} controls={controls} />
   );
   if (ssr) {
     container.innerHTML = renderToString(player);

@@ -195,11 +195,11 @@ describe("StudioPlayer does not take the trace on trust", () => {
 });
 
 describe("glyph table matches the bundled fonts", () => {
-  it("records the SHA-256 of every font file in assets/fonts", async () => {
+  it("records the SHA-256 of every font file in assets/media/fonts", async () => {
     const { createHash } = await import("node:crypto");
     const { FONT_SHA256 } = await import("../../src/api/glyph-coverage");
     const { fontFiles } = await import("../../src/api/typography");
-    const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../assets/fonts");
+    const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../assets/media/fonts");
     const onDisk = readdirSync(dir).filter((f) => f.endsWith(".woff2")).sort();
     expect(Object.keys(FONT_SHA256).sort(), "fonts on disk vs glyph table").toEqual(onDisk);
     expect(fontFiles.map((f) => path.basename(f.file)).sort(), "fonts loaded vs glyph table").toEqual(onDisk);

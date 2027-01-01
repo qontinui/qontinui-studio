@@ -200,7 +200,7 @@ function checkText(tolerance: number) {
 async function fontSources(): Promise<{ weight: number; base64: string }[]> {
   const out: { weight: number; base64: string }[] = [];
   for (const { weight, file } of fontFiles) {
-    out.push({ weight, base64: (await readFile(path.join(PACKAGE_ROOT, "assets", file))).toString("base64") });
+    out.push({ weight, base64: (await readFile(path.join(PACKAGE_ROOT, "assets/media", file))).toString("base64") });
   }
   return out;
 }

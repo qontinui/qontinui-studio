@@ -113,8 +113,8 @@ writeFileSync(
 );
 
 // 2. Fonts.
-for (const file of readdirSync(path.join(ROOT, "assets/fonts")).sort()) {
-  copyFileSync(path.join(ROOT, "assets/fonts", file), path.join(stage, "fonts", file));
+for (const file of readdirSync(path.join(ROOT, "assets/media/fonts")).sort()) {
+  copyFileSync(path.join(ROOT, "assets/media/fonts", file), path.join(stage, "fonts", file));
 }
 
 // 3. Posters, and the manifest that describes them.
@@ -163,7 +163,16 @@ rmSync(path.join(outDir, "stills"), { recursive: true, force: true });
 writeFileSync(path.join(stage, "manifest.json"), `${JSON.stringify({ scenes: manifest }, null, 2)}\n`);
 
 // 4. Licence, README, package.json.
-copyFileSync(path.join(ROOT, "LICENSE"), path.join(stage, "LICENSE"));
+// The packed LICENSE keeps the path it has always named for the fonts, so that
+// moving them in this repository leaves the package byte for byte the same. In
+// the package they are in `fonts/`: say that with the next change to its contents.
+const licence = readFileSync(path.join(ROOT, "LICENSE"), "utf8");
+const fontsLine = "- assets/media/fonts/ — Inter, under the SIL Open Font License 1.1\n  (assets/media/fonts/OFL.txt);";
+if (!licence.includes(fontsLine)) throw new Error("LICENSE no longer names the fonts the way pack-embed.ts expects");
+writeFileSync(
+  path.join(stage, "LICENSE"),
+  licence.replace(fontsLine, "- assets/fonts/ — Inter, under the SIL Open Font License 1.1 (assets/fonts/OFL.txt);"),
+);
 copyFileSync(path.join(ROOT, "embed/README.md"), path.join(stage, "README.md"));
 const peer = (name: string) => {
   const version = pkg.peerDependencies[name];

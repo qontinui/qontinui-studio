@@ -1,7 +1,7 @@
 /**
  * Web embed of a studio scene through `@remotion/player`. The same scene code
  * that renders the video renders here (plan D1). Consumers serve the
- * `assets/fonts/` directory and pass its parent as `assetBaseUrl`.
+ * `assets/media/fonts/` directory and pass its parent as `assetBaseUrl`.
  *
  * The trace is NOT taken on trust: it is validated against the schema, the
  * scene's requirements are checked, and a replay without build-record

@@ -3,7 +3,7 @@
  *
  *   index.html        the composition root (size, duration) + the render config
  *   studio-scene.js   ./page.tsx bundled with esbuild (React, the scene, the API)
- *   fonts/*.woff2     the bundled Inter, copied from assets/fonts
+ *   fonts/*.woff2     the bundled Inter, copied from assets/media/fonts
  *
  * Everything the page needs is in the directory, so the render runs with no
  * network at all (the adapter starts the container with `--network none`).
@@ -22,7 +22,7 @@ import { STUDIO_CONFIG_ELEMENT_ID, type StudioPageConfig } from "./page-config";
 
 export const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const PAGE_ENTRY = path.join(PACKAGE_ROOT, "src/adapters/hyperframes/page.tsx");
-const ASSETS_DIR = path.join(PACKAGE_ROOT, "assets");
+const ASSETS_DIR = path.join(PACKAGE_ROOT, "assets/media");
 
 /** HyperFrames composition id of every studio project (one composition each). */
 export const COMPOSITION_ID = "studio";

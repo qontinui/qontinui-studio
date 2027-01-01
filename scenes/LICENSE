@@ -21,6 +21,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 This licence covers the source code in this directory. It does not cover:
-- assets/fonts/ — Inter, under the SIL Open Font License 1.1 (assets/fonts/OFL.txt);
+- assets/media/fonts/ — Inter, under the SIL Open Font License 1.1
+  (assets/media/fonts/OFL.txt);
 - Remotion (remotion, @remotion/*), a separately licensed dependency that is
   not distributed here — see https://www.remotion.dev/license.

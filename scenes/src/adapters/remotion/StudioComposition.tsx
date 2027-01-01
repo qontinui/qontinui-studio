@@ -18,7 +18,7 @@ export type StudioCompositionProps = {
   aspect: Aspect;
   /**
    * Where `fonts/…` is served from. Unset in a CLI render (the bundle serves
-   * `assets/` as its public dir); set by the web Player embed.
+   * `assets/media/` as its public dir); set by the web Player embed.
    */
   assetBaseUrl?: string;
 };

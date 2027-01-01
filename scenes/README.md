@@ -47,7 +47,7 @@ tests/embed/      the embed test page (the web player as a consumer mounts it) a
 tests/matrix/     the scene matrix: every scene x aspect renders, embeds, shows its D2 label, honours reduced motion
 lint-fixtures/    files that MUST fail lint (the lint self-test); never part of the build
 fontconfig/       the fontconfig the headless browser runs under
-assets/fonts/     bundled Inter 4.1, full character set (OFL)
+assets/media/fonts/  bundled Inter 4.1, full character set (OFL)
 ```
 
 ## Scenes
@@ -773,7 +773,8 @@ imports, or a vendored copy if the licences still differ.
   beside them.
 - **Kokoro-82M / Kokoro-FastAPI, Whisper**: not dependencies. They are HTTP
   services; only their audio and transcripts reach this package.
-- **Inter** (`assets/fonts/`): SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
+- **Inter** (`assets/media/fonts/`): SIL Open Font License 1.1
+  (`assets/media/fonts/OFL.txt`).
   Inter 4.1, full character set (latin, latin-ext, Greek, Cyrillic, Vietnamese,
   arrows and symbols; no CJK), from `inter-ui@4.1.1` (`web/Inter-*.woff2`,
   "Version 4.001;git-9221beed3"). The copyright line in `OFL.txt` is the one in

@@ -1,7 +1,7 @@
 /**
  * Build and serve the embed test page (`./page.tsx`) on 127.0.0.1.
  *
- * Routes: `/` the page, `/page.js` its bundle, `/assets/fonts/*` the bundled
+ * Routes: `/` the page, `/page.js` its bundle, `/assets/media/fonts/*` the bundled
  * fonts (the player's `assetBaseUrl`), `/traces/<scene>.json` the committed
  * illustrative traces. Nothing else is served, and nothing outside those
  * two directories can be reached (no `..`, no other files).
@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const FONTS_DIR = path.join(ROOT, "assets/fonts");
+const FONTS_DIR = path.join(ROOT, "assets/media/fonts");
 const TRACES_DIR = path.join(ROOT, "traces/illustrative");
 
 const HTML = `<!doctype html>
@@ -82,7 +82,7 @@ export async function serveEmbedPage(port = 0): Promise<EmbedServer> {
     const respond = async () => {
       if (pathname === "/") return { type: "text/html; charset=utf-8", body: HTML };
       if (pathname === "/page.js") return { type: "text/javascript; charset=utf-8", body: script };
-      const font = /^\/assets\/fonts\/([^/]+\.woff2)$/.exec(pathname);
+      const font = /^\/assets\/media\/fonts\/([^/]+\.woff2)$/.exec(pathname);
       if (font) return serveFile(FONTS_DIR, font[1] as string, "font/woff2");
       const trace = /^\/traces\/([^/]+\.json)$/.exec(pathname);
       if (trace) return serveFile(TRACES_DIR, decodeURIComponent(trace[1] as string), "application/json");
