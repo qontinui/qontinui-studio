@@ -1,6 +1,7 @@
 /**
- * Typography for scenes. Studio-local until Phase 1 moves a typography scale
- * into `@qontinui/design-tokens` (plan D4); then this becomes an import.
+ * Typography for scenes. The scale and weights are copies of
+ * `@qontinui/design-tokens`, for the reason `./tokens.ts` gives;
+ * `tests/unit/design-source.test.ts` holds them to it.
  *
  * The family is the bundled Inter 4.1, full character set (SIL OFL 1.1,
  * `assets/media/fonts/`, from `inter-ui@4.1.1`), loaded by

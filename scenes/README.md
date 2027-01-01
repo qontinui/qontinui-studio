@@ -47,6 +47,8 @@ tests/embed/      the embed test page (the web player as a consumer mounts it) a
 tests/matrix/     the scene matrix: every scene x aspect renders, embeds, shows its D2 label, honours reduced motion
 lint-fixtures/    files that MUST fail lint (the lint self-test); never part of the build
 fontconfig/       the fontconfig the headless browser runs under
+design/           the style and media record, and the pinned kit (see "Design source and media")
+src/design/       compiled from design/, never edited by hand
 assets/media/fonts/  bundled Inter 4.1, full character set (OFL)
 ```
 
@@ -709,14 +711,44 @@ pnpm goldens:update   # golden.test.ts with UPDATE_GOLDENS=1: rewrites the reduc
 # inspect the PNGs, then commit them (and the .sha256 files) with the change
 ```
 
-## Design tokens
+## Design source and media
 
-Plan D4 makes `@qontinui/design-tokens` the palette authority. That package's
-repository is now **AGPL-3.0-or-later**, and its only npm release (1.0.0, MIT)
-predates the attention palette. This MIT package therefore cannot depend on it.
-Instead, `src/api/tokens.ts` **vendors** the values verbatim from
-`qontinui-design-tokens/src/colors.ts` at 82873452 (version 1.2.0), with line
-citations.
+`design/` records this package's style and files in the layout every Qontinui
+UI project is getting (plan
+`2027-01-01-every-ui-project-keeps-style-and-media-in-one-layout-and-the-overview-shows-it`):
+
+- `design/language.dtcg.json`: the style. Colours, type scale and motion are an
+  import of `@qontinui/design-tokens` at a pinned commit, the palette authority
+  that the style guide (`../style/guide.yaml`) names. The source adds only what
+  that package does not state: the font's registered name, the sizes, corners
+  and margin that the scenes ship (`in_use`), and what a scene does not have
+  (`undeclared`, with the reason). Three of those sizes are products in the code
+  (caption x 0.85, caption x 0.9 and title x 0.75), recorded as the pixels that
+  a frame shows. An agent chose the four **main colours** and their names. Nobody
+  has confirmed them.
+- `design/assets.json`: every picture and font, with its origin and licence.
+  Media is in `assets/media/`. Goldens and the HyperFrames comparison frames are
+  listed as excluded.
+- `design/compiled.json` and `src/design/`: compiled from those two files by
+  `design-kit compile`, never edited by hand.
+
+`src/api/tokens.ts`, `motion.ts` and `typography.ts` hold **copies** of the
+values. An import would change the bytes of the packed player, which consumers
+pin by SHA-256. `tests/unit/design-source.test.ts` fails when a copy differs
+from the source. CI runs `compile --check` and `assets check` with the kit
+pinned in `design/kit/`. After you change a value or a file:
+
+```sh
+kit=$(mktemp -d) && cp design/kit/package*.json "$kit" && npm ci --prefix "$kit"
+"$kit"/node_modules/.bin/design-kit assets sync --root .   # after a file changed
+"$kit"/node_modules/.bin/design-kit compile --root .
+"$kit"/node_modules/.bin/design-kit assets check --root .
+```
+
+The style guide and its icons (`../style/`) stay the studio's own. They are
+outside this package, so `assets check` does not see them. Nothing asks for the
+origin or the licence of the 12 pictures in `../style/icons/`, or of a picture
+that someone adds outside `scenes/`.
 
 State colours (PR card, gate, session lane, stage nodes) come only from the
 attention layer:
@@ -732,11 +764,6 @@ attention layer:
 | inert | nothing is happening |
 
 Scenes mint no colour.
-
-Motion durations and easings (`src/api/motion.ts`) and the type scale
-(`src/api/typography.ts`) are studio-local for now. **Phase 1 moves the motion
-and typography tokens into `@qontinui/design-tokens`.** These files then become
-imports, or a vendored copy if the licences still differ.
 
 ## Licences
 

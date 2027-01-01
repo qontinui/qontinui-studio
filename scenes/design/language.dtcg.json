@@ -1,0 +1,416 @@
+{
+  "$extensions": {
+    "qontinui": {
+      "name": "qontinui-studio",
+      "import": [
+        {
+          "package": "@qontinui/design-tokens",
+          "ref": "6fcd06ac09ffe4c66889f51c17c1287e00488730",
+          "groups": [
+            "color",
+            "typeScale",
+            "fontWeights",
+            "lineHeights",
+            "letterSpacings",
+            "durations",
+            "easings",
+            "reducedMotion"
+          ]
+        }
+      ],
+      "main_colours": [
+        {
+          "path": "color.surface.canvas",
+          "name": "Deep gray",
+          "used_for": "The background of every scene and title card."
+        },
+        {
+          "path": "color.surface.raised",
+          "name": "Card gray",
+          "used_for": "Cards, panels and the label that says whether a scene is illustrative or a replay."
+        },
+        {
+          "path": "color.brand.primary",
+          "name": "Slate blue",
+          "used_for": "The line under the title on a title card, and the edge of the replay label."
+        },
+        {
+          "path": "color.text.primary",
+          "name": "White",
+          "used_for": "Titles, names and counters."
+        }
+      ],
+      "without": {
+        "code_typeface": "Every scene sets all of its text in its one typeface."
+      }
+    }
+  },
+  "color": {
+    "role": {
+      "surface": {
+        "$type": "color",
+        "$value": "{color.surface.canvas}",
+        "$description": "The background of a scene (src/api/scene-root.tsx). style/guide.yaml names --qontinui-surface-canvas the ground of every scene.",
+        "$extensions": {
+          "qontinui": {
+            "source": "declared"
+          }
+        }
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.text.primary}",
+        "$description": "Titles and labels. style/guide.yaml names --qontinui-text-primary for headlines and labels drawn by scene code.",
+        "$extensions": {
+          "qontinui": {
+            "source": "declared"
+          }
+        }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "{color.text.muted}",
+        "$description": "Text the scenes set back, such as a counter's caption or an empty feed (src/primitives). The token package says of this colour: \"labels, hints, disabled\" (its src/colors.ts).",
+        "$extensions": {
+          "qontinui": {
+            "source": "declared"
+          }
+        }
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{color.brand.primary}",
+        "$description": "The one brand colour a scene draws (src/primitives/TitleCard.tsx and ModeLabel.tsx). style/guide.yaml names --qontinui-brand-primary in its palette.",
+        "$extensions": {
+          "qontinui": {
+            "source": "declared"
+          }
+        }
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.border.default}",
+        "$description": "The edge of a card, a panel or a label. style/guide.yaml names --qontinui-border-default the edge of a real-layer shape.",
+        "$extensions": {
+          "qontinui": {
+            "source": "declared"
+          }
+        }
+      },
+      "accent-text": {
+        "$extensions": {
+          "qontinui": {
+            "source": "undeclared",
+            "reason": "No scene sets text on the accent colour."
+          }
+        }
+      },
+      "control": {
+        "$extensions": {
+          "qontinui": {
+            "source": "undeclared",
+            "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
+          }
+        }
+      },
+      "control-text": {
+        "$extensions": {
+          "qontinui": {
+            "source": "undeclared",
+            "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
+          }
+        }
+      },
+      "field": {
+        "$extensions": {
+          "qontinui": {
+            "source": "undeclared",
+            "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
+          }
+        }
+      },
+      "field-text": {
+        "$extensions": {
+          "qontinui": {
+            "source": "undeclared",
+            "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
+          }
+        }
+      },
+      "link": {
+        "$extensions": {
+          "qontinui": {
+            "source": "undeclared",
+            "reason": "A scene is a film frame and has no links."
+          }
+        }
+      }
+    }
+  },
+  "type": {
+    "unit": {
+      "$type": "number",
+      "$value": 1,
+      "$description": "The package draws its type scale at a 1080-pixel short edge and says a scene multiplies it by shortEdge / 1080 (its src/typography.ts). Every frame this package renders has a 1080-pixel short edge (src/api/layout.ts), so the factor is 1.",
+      "$extensions": {
+        "qontinui": {
+          "source": "declared"
+        }
+      }
+    },
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": [
+          "Studio Inter",
+          "sans-serif"
+        ],
+        "$description": "Inter, from the font files in assets/media/fonts, registered under the studio's own name so that text looks the same on every machine. style/guide.yaml names Inter the one family. The token package's fontFamilies note says the studio registers \"Studio Inter\" and keeps that name in its own stack.",
+        "$extensions": {
+          "qontinui": {
+            "source": "declared"
+          }
+        }
+      }
+    },
+    "scale": {
+      "scene-title": {
+        "$type": "dimension",
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        },
+        "$description": "A scene's title in a 16:9 or 9:16 frame: titleSize in src/scenes/*. The package has no step of this size; its title is 44px.",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      },
+      "scene-title-square": {
+        "$type": "dimension",
+        "$value": {
+          "value": 36,
+          "unit": "px"
+        },
+        "$description": "A scene's title in a 1:1 frame: titleSize in src/scenes/*. The package has no step of this size.",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      },
+      "title-card-body": {
+        "$type": "dimension",
+        "$value": {
+          "value": 33,
+          "unit": "px"
+        },
+        "$description": "The text under the title on a title card: the package's title size times 0.75 (src/primitives/TitleCard.tsx). The package has no step of this size.",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      },
+      "status": {
+        "$type": "dimension",
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        },
+        "$description": "The state on a pull request card and the labels of a timeline: the package's caption size times 0.9, rounded (src/primitives/PrCard.tsx, Timeline.tsx). The package has no step of this size.",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      },
+      "detail": {
+        "$type": "dimension",
+        "$value": {
+          "value": 19,
+          "unit": "px"
+        },
+        "$description": "The second line of a node or a feed row, and a pill label: the package's caption size times 0.85, rounded (src/primitives/Node.tsx, Feed.tsx, Label.tsx). The package has no step of this size.",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      }
+    },
+    "leading": {
+      "pill": {
+        "$type": "number",
+        "$value": 1.2,
+        "$description": "The line height inside a small pill label (src/primitives/Label.tsx). The package has no step of this height.",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      }
+    }
+  },
+  "space": {
+    "scale": {
+      "$extensions": {
+        "qontinui": {
+          "source": "undeclared",
+          "reason": "Each primitive sets its own gaps and padding, in reference pixels. The scenes have no spacing scale."
+        }
+      }
+    },
+    "radius": {
+      "panel": {
+        "$type": "dimension",
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        },
+        "$description": "A node or a feed panel (src/primitives/Node.tsx, Feed.tsx).",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      },
+      "card": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "A pull request card (src/primitives/PrCard.tsx).",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      },
+      "label": {
+        "$type": "dimension",
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        },
+        "$description": "The illustrative or replay label (src/primitives/ModeLabel.tsx).",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      },
+      "badge": {
+        "$type": "dimension",
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        },
+        "$description": "The badge inside that label, and the AI-generated badge on a picture (src/primitives/ModeLabel.tsx, BrollStill.tsx).",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      },
+      "gate": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$description": "The bar of a gate (src/primitives/Gate.tsx).",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      },
+      "line": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "A timeline marker, and the line on a title card (src/primitives/Timeline.tsx, TitleCard.tsx).",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      },
+      "full": {
+        "$type": "dimension",
+        "$value": {
+          "value": 999,
+          "unit": "px"
+        },
+        "$description": "The state pill on a pull request card (src/primitives/PrCard.tsx).",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      }
+    },
+    "depth": {
+      "$extensions": {
+        "qontinui": {
+          "source": "undeclared",
+          "reason": "The scenes have no shadow. A glow is a stack of solid rings in a state colour, never a blur, because a blur makes a frame depend on the frames rendered before it (src/api/glow.ts)."
+        }
+      }
+    }
+  },
+  "layout": {
+    "safe": {
+      "margin": {
+        "$type": "dimension",
+        "$value": {
+          "value": 72,
+          "unit": "px"
+        },
+        "$description": "The margin every scene keeps clear around its content (layoutFor in src/api/layout.ts).",
+        "$extensions": {
+          "qontinui": {
+            "source": "in_use(qontinui/qontinui-studio@5cba4b3c1ef7fcd1d21ab86dab3cecd217f02f27)"
+          }
+        }
+      }
+    },
+    "breakpoint": {
+      "md": {
+        "$extensions": {
+          "qontinui": {
+            "source": "undeclared",
+            "reason": "A frame has one of three fixed sizes, 1920x1080, 1080x1920 or 1080x1080 (src/api/layout.ts). Nothing responds to a width."
+          }
+        }
+      }
+    },
+    "shell": {
+      "bar": {
+        "$extensions": {
+          "qontinui": {
+            "source": "undeclared",
+            "reason": "A scene is a film frame and has no application shell."
+          }
+        }
+      }
+    }
+  },
+  "budgets": {
+    "shell": {
+      "max_pinned_share": {
+        "$extensions": {
+          "qontinui": {
+            "source": "undeclared",
+            "reason": "A scene is a film frame and has no application shell."
+          }
+        }
+      }
+    }
+  }
+}

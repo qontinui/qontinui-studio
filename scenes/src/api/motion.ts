@@ -5,10 +5,10 @@
  * requestAnimationFrame — so a scene built from it is a pure function of
  * `(trace, frame)` and two renders of one trace are frame-identical.
  *
- * The constants are studio-local for now. Plan D4 puts motion timings in
- * `@qontinui/design-tokens`; Phase 1 adds them there and this block becomes an
- * import. Values are chosen to match the platform-standard curves (Material 3
- * "standard"/"emphasized") so moving them later changes nothing visible.
+ * The durations and easings are copies of `@qontinui/design-tokens`, for the
+ * reason `./tokens.ts` gives; `tests/unit/design-source.test.ts` holds them to
+ * it. They match the platform-standard curves (Material 3
+ * "standard"/"emphasized"). `inOutCubic` is the studio's own.
  */
 
 /** Durations in milliseconds. Convert with `msToFrames`. */

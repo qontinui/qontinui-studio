@@ -571,6 +571,9 @@ facade's loopback bind is.
   Palette, motion and typography appear there only as token names, and their
   values come from `@qontinui/design-tokens`. Run `studio style render` to
   produce the style-sheet page. See `style/README.md`.
+- `scenes/design/`: the style and the media of the scenes, in the layout that
+  every Qontinui UI project is getting. An agent chose the four main colours in
+  it and their names, and nobody has confirmed them. See `scenes/README.md`.
 - `.studio/` (gitignored): the SQLite library and scheduler state, raw downloads
   and imports, variants, notices and the review page.
 

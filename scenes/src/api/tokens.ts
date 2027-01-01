@@ -1,18 +1,14 @@
 /**
- * Design tokens used by scenes and primitives — VENDORED, not imported.
+ * Design tokens used by scenes and primitives: copies, not an import.
  *
- * Authority: `qontinui-design-tokens/src/colors.ts` at
- * qontinui-design-tokens@82873452 (package.json version 1.2.0). Every value
- * below is copied verbatim from that file; the source lines are cited on each
- * group.
+ * Authority: `@qontinui/design-tokens` 1.3.0 (MIT), which
+ * `design/language.dtcg.json` imports at a pinned commit.
+ * `tests/unit/design-source.test.ts` fails when a value here differs from it.
+ * The `colors.ts` lines cited on each group are that release's.
  *
- * Why vendored: `@qontinui/design-tokens` is licensed AGPL-3.0-or-later in its
- * repository (1.2.0), and this package is MIT (plan D7 / Phase 0: the studio
- * is MIT so Remotion can be its first adapter). The last npm release (1.0.0,
- * MIT) predates the attention palette entirely, so it cannot serve the state
- * colours this package needs either. When the token package ships a release
- * this package may consume (Phase 1 adds the motion and typography tokens
- * there), replace this file with an import and delete it.
+ * Why copies: an import changes the bytes of the packed player
+ * (`pnpm embed:pack`), and consumers pin that package by its SHA-256. The next
+ * change to the player's contents can import the values and delete the copies.
  *
  * Rule: scenes mint no colour. State colours (PR card, gate, session lane)
  * come ONLY from `attention` below.

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "title": "Qontinui studio",
+  "framework": "render-package",
+  "identity": {
+    "logo": "undecided",
+    "stands_in": "The name Qontinui as text on the closing card of each film"
+  },
+  "files": [
+    {
+      "path": "assets/media/fonts/Inter-Bold.woff2",
+      "category": "fonts",
+      "title": "Inter Bold",
+      "family": "Studio Inter",
+      "used_for": "Titles, big numbers and badges in every scene.",
+      "sha256": "fa888127b6da015b65569f0351f3b5c391ad928904951f1c20e9f8462a8d95ea",
+      "bytes": 114840,
+      "origin": "vendored",
+      "licence": "OFL-1.1",
+      "ai_generated": false,
+      "licence_file": "assets/media/fonts/OFL.txt",
+      "source": "https://www.npmjs.com/package/inter-ui/v/4.1.1"
+    },
+    {
+      "path": "assets/media/fonts/Inter-Regular.woff2",
+      "category": "fonts",
+      "title": "Inter Regular",
+      "family": "Studio Inter",
+      "used_for": "Captions and all other text in every scene.",
+      "sha256": "e06f6b1bc553aaea4e4668023ed0ab0a147129c3107f511bc7d03d361b0ae085",
+      "bytes": 111268,
+      "origin": "vendored",
+      "licence": "OFL-1.1",
+      "ai_generated": false,
+      "licence_file": "assets/media/fonts/OFL.txt",
+      "source": "https://www.npmjs.com/package/inter-ui/v/4.1.1"
+    },
+    {
+      "path": "assets/media/fonts/Inter-SemiBold.woff2",
+      "category": "fonts",
+      "title": "Inter SemiBold",
+      "family": "Studio Inter",
+      "used_for": "Names and labels in every scene.",
+      "sha256": "5cb7103e4e605989afebc03d989c79201e54b21b5183db33981f70db9178a301",
+      "bytes": 114812,
+      "origin": "vendored",
+      "licence": "OFL-1.1",
+      "ai_generated": false,
+      "licence_file": "assets/media/fonts/OFL.txt",
+      "source": "https://www.npmjs.com/package/inter-ui/v/4.1.1"
+    }
+  ],
+  "framework_placed": [],
+  "managed_elsewhere": [],
+  "libraries": [],
+  "excluded": [
+    {
+      "glob": "docs/hyperframes-spike/parity-*.png",
+      "reason": "research_output"
+    },
+    {
+      "glob": "tests/golden/__goldens__/**",
+      "reason": "golden_frame"
+    }
+  ]
+}
