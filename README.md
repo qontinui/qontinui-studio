@@ -261,6 +261,10 @@ see the verdicts. In summary:
 
 ## Using it
 
+You need Python 3.12 to 3.14 and Poetry 2.4 or later. `poetry.toml` keeps a
+relock off any release less than 14 days old; for a newer security fix, see the
+comment in that file.
+
 ```bash
 poetry install                 # add -E bg for background removal (rembg)
 poetry run studio providers list
