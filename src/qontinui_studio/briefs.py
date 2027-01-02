@@ -192,8 +192,9 @@ def validate_brief(brief: Brief, sites: dict[str, Site], providers: ProviderInve
             # Pre-flight the local tools BEFORE any provider quota is spent.
             if slot.remove_background and not postprocess.rembg_available():
                 problems.append(
-                    f"{t.site}/{t.slot} needs background removal but 'rembg' is not installed "
-                    "(poetry install -E bg)"
+                    f"{t.site}/{t.slot} needs background removal but 'rembg' or its onnxruntime "
+                    "backend is not installed (poetry install -E bg, then "
+                    "poetry run pip install onnxruntime)"
                 )
             for fmt in slot.formats:
                 if not postprocess.format_supported(fmt):

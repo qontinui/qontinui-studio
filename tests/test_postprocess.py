@@ -16,6 +16,7 @@ from qontinui_studio.errors import (
     FfmpegUnavailable,
     FormatUnsupported,
 )
+from qontinui_studio.launch.render import fit_frame
 
 
 def test_crop_to_slot_is_exact_and_upscales_small_sources() -> None:
@@ -51,6 +52,15 @@ def test_export_avif_unsupported_is_typed(tmp_path: Path, monkeypatch: pytest.Mo
         postprocess.export(Image.new("RGB", (4, 4)), tmp_path / "x", "avif", ai_generated=True)
 
 
+def test_fit_frame_is_opaque_for_a_png_with_a_transparent_colour(tmp_path: Path) -> None:
+    src = tmp_path / "src.png"
+    Image.new("RGB", (8, 8), (10, 20, 30)).save(src, transparency=(10, 20, 30))
+    dest = fit_frame(src, tmp_path / "frame.png", 32, 16)
+    with Image.open(dest) as frame:
+        assert "transparency" not in frame.info
+        assert frame.convert("RGBA").getextrema()[3] == (255, 255)
+
+
 def test_background_removal_without_rembg_is_typed(monkeypatch: pytest.MonkeyPatch) -> None:
     real_import = builtins.__import__
 
@@ -61,6 +71,20 @@ def test_background_removal_without_rembg_is_typed(monkeypatch: pytest.MonkeyPat
 
     monkeypatch.setattr(builtins, "__import__", no_rembg)
     with pytest.raises(BackgroundRemovalUnavailable, match="poetry install -E bg"):
+        postprocess.remove_background(Image.new("RGB", (4, 4)))
+
+
+def test_background_removal_without_a_backend_is_typed(monkeypatch: pytest.MonkeyPatch) -> None:
+    real_import = builtins.__import__
+
+    def no_backend(name: str, *args: Any, **kwargs: Any) -> Any:
+        if name == "rembg":
+            raise SystemExit(1)
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", no_backend)
+    assert postprocess.rembg_available() is False
+    with pytest.raises(BackgroundRemovalUnavailable, match="onnxruntime"):
         postprocess.remove_background(Image.new("RGB", (4, 4)))
 
 

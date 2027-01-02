@@ -164,6 +164,8 @@ def fit_frame(src: Path, dest: Path, width: int, height: int, label: str | None 
     used to mark AI b-roll as AI-generated inside the film itself (D6)."""
     with Image.open(src) as opened:
         img = opened.convert("RGB")
+    # Pillow 13's pad keeps a source's transparent colour; a film frame is opaque.
+    img.info.pop("transparency", None)
     framed = ImageOps.pad(img, (width, height), color=BG)
     if label:
         draw = ImageDraw.Draw(framed)

@@ -51,6 +51,10 @@ def remove_background(img: Image.Image) -> Image.Image:
         raise BackgroundRemovalUnavailable(
             "background removal needs the optional 'rembg' dependency: poetry install -E bg"
         ) from e
+    except SystemExit as e:  # rembg exits the process when it finds no backend
+        raise BackgroundRemovalUnavailable(
+            "rembg found no onnxruntime backend: poetry run pip install onnxruntime"
+        ) from e
     out = remove(img)
     if not isinstance(out, Image.Image):
         raise BackgroundRemovalUnavailable("rembg returned a non-image result")
@@ -60,7 +64,7 @@ def remove_background(img: Image.Image) -> Image.Image:
 def rembg_available() -> bool:
     try:
         import rembg  # noqa: F401
-    except ImportError:
+    except (ImportError, SystemExit):  # rembg exits when it finds no onnxruntime
         return False
     return True
 
