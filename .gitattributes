@@ -1,0 +1,7 @@
+# design-kit compares the files it writes byte for byte. Without this, a Windows
+# checkout with core.autocrlf=true gives them CRLF and reports every one as stale.
+scenes/design/*.json text eol=lf
+scenes/design/kit/*.json text eol=lf
+scenes/src/design/*.css text eol=lf
+scenes/src/design/*.json text eol=lf
+scenes/src/design/*.ts text eol=lf

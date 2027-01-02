@@ -106,9 +106,9 @@ describe("the scenes draw with the values of the design source", () => {
 describe("the style guide stays the authority", () => {
   it("names the token behind every main colour", () => {
     // style/guide.yaml says which tokens the studio uses; this source names no other as a main colour.
-    const guide = read("../style/guide.yaml");
+    const guide = read("../style/guide.yaml").split(/\r?\n/).map((line) => line.trim());
     for (const { path: p } of compiled.look.main_colours) {
-      expect(guide).toContain(`- token: --qontinui-${p.replace(/^color\./, "").replaceAll(".", "-")}\n`);
+      expect(guide).toContain(`- token: --qontinui-${p.replace(/^color\./, "").replaceAll(".", "-")}`);
     }
   });
 });
