@@ -41,7 +41,11 @@
         }
       ],
       "without": {
-        "code_typeface": "Every scene sets all of its text in its one typeface."
+        "code_typeface": "Every scene sets all of its text in its one typeface.",
+        "color.role.accent-text": "No scene sets text on the solid accent colour. The replay label has white text on a 20 percent tint of it.",
+        "color.role.field": "A scene is a film frame and has no text field. The web player has only playback controls.",
+        "color.role.field-text": "A scene is a film frame and has no text field. The web player has only playback controls.",
+        "color.role.link": "A scene is a film frame and has no links. The web player has none either."
       }
     }
   },
@@ -97,14 +101,6 @@
           }
         }
       },
-      "accent-text": {
-        "$extensions": {
-          "qontinui": {
-            "source": "undeclared",
-            "reason": "No scene sets text on the accent colour."
-          }
-        }
-      },
       "control": {
         "$extensions": {
           "qontinui": {
@@ -118,30 +114,6 @@
           "qontinui": {
             "source": "undeclared",
             "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
-          }
-        }
-      },
-      "field": {
-        "$extensions": {
-          "qontinui": {
-            "source": "undeclared",
-            "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
-          }
-        }
-      },
-      "field-text": {
-        "$extensions": {
-          "qontinui": {
-            "source": "undeclared",
-            "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
-          }
-        }
-      },
-      "link": {
-        "$extensions": {
-          "qontinui": {
-            "source": "undeclared",
-            "reason": "A scene is a film frame and has no links."
           }
         }
       }

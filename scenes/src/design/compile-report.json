@@ -4,13 +4,13 @@
   "groups": {
     "color": {
       "state": "mixed",
-      "leaves": 63,
+      "leaves": 59,
       "counts": {
         "declared": 5,
         "resolved": 52,
         "authored": 0,
         "derived": 0,
-        "undeclared": 6
+        "undeclared": 2
       }
     },
     "type": {
@@ -136,28 +136,12 @@
       "reason": "A scene is a film frame and has no application shell."
     },
     {
-      "path": "color.role.accent-text",
-      "reason": "No scene sets text on the accent colour."
-    },
-    {
       "path": "color.role.control",
       "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
     },
     {
       "path": "color.role.control-text",
       "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
-    },
-    {
-      "path": "color.role.field",
-      "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
-    },
-    {
-      "path": "color.role.field-text",
-      "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
-    },
-    {
-      "path": "color.role.link",
-      "reason": "A scene is a film frame and has no links."
     },
     {
       "path": "layout.breakpoint.md",
@@ -174,10 +158,6 @@
     {
       "path": "space.scale",
       "reason": "Each primitive sets its own gaps and padding, in reference pixels. The scenes have no spacing scale."
-    },
-    {
-      "path": "type.family.mono",
-      "reason": "identity role not stated or imported; renders as a platform keyword"
     }
   ],
   "unverified_provenance": [],
@@ -681,6 +661,10 @@
     }
   ],
   "without": {
-    "code_typeface": "Every scene sets all of its text in its one typeface."
+    "code_typeface": "Every scene sets all of its text in its one typeface.",
+    "color.role.accent-text": "No scene sets text on the solid accent colour. The replay label has white text on a 20 percent tint of it.",
+    "color.role.field": "A scene is a film frame and has no text field. The web player has only playback controls.",
+    "color.role.field-text": "A scene is a film frame and has no text field. The web player has only playback controls.",
+    "color.role.link": "A scene is a film frame and has no links. The web player has none either."
   }
 }
