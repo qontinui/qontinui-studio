@@ -37,6 +37,7 @@ from .launch_support import (
     LaunchBridge,
     document,
     launch_preview,
+    needs_ffmpeg,
     preview_ctx,
     preview_root,
     public_client,
@@ -801,6 +802,7 @@ def test_landing_page_images_are_eager_with_sha_on_every_url(
             assert ref == f"?sha={sha}", (path, ref)
 
 
+@needs_ffmpeg
 def test_film_caption_names_a_walkthrough_only_when_the_film_holds_one(
     make_context: Callable[..., Context], studio_root: Path, record_file: Path
 ) -> None:
