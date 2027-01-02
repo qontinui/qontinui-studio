@@ -655,24 +655,28 @@
       "path": "color.surface.canvas",
       "name": "Deep gray",
       "used_for": "The background of every scene and title card.",
+      "state": "decided",
       "value": "#111115"
     },
     {
       "path": "color.surface.raised",
       "name": "Card gray",
       "used_for": "Cards, panels and the label that says whether a scene is illustrative or a replay.",
+      "state": "decided",
       "value": "#1E1E22"
     },
     {
       "path": "color.brand.primary",
       "name": "Slate blue",
       "used_for": "The line under the title on a title card, and the edge of the replay label.",
+      "state": "decided",
       "value": "#4A90D9"
     },
     {
       "path": "color.text.primary",
       "name": "White",
       "used_for": "Titles, names and counters.",
+      "state": "decided",
       "value": "#FFFFFF"
     }
   ],
