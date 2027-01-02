@@ -168,7 +168,7 @@
           "color.text.muted",
           "color.text.secondary"
         ],
-        "stands_in": "the browser's own colours where none is decided",
+        "stands_in": "the device's own colours where none is decided",
         "reason": null
       },
       {
@@ -651,12 +651,12 @@
       "path": "color.role.accent-text",
       "group": "color",
       "type": "color",
-      "state": "undecided",
+      "state": "none",
       "source": "undeclared",
       "value": null,
       "css": null,
-      "stands_in": "HighlightText",
-      "reason": "No scene sets text on the accent colour."
+      "stands_in": null,
+      "reason": "No scene sets text on the solid accent colour. The replay label has white text on a 20 percent tint of it."
     },
     {
       "path": "color.role.border",
@@ -695,34 +695,34 @@
       "path": "color.role.field",
       "group": "color",
       "type": "color",
-      "state": "undecided",
+      "state": "none",
       "source": "undeclared",
       "value": null,
       "css": null,
-      "stands_in": "Field",
-      "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
+      "stands_in": null,
+      "reason": "A scene is a film frame and has no text field. The web player has only playback controls."
     },
     {
       "path": "color.role.field-text",
       "group": "color",
       "type": "color",
-      "state": "undecided",
+      "state": "none",
       "source": "undeclared",
       "value": null,
       "css": null,
-      "stands_in": "FieldText",
-      "reason": "A scene is a film frame and has no controls. The web player's play button and progress bar are Remotion's own."
+      "stands_in": null,
+      "reason": "A scene is a film frame and has no text field. The web player has only playback controls."
     },
     {
       "path": "color.role.link",
       "group": "color",
       "type": "color",
-      "state": "undecided",
+      "state": "none",
       "source": "undeclared",
       "value": null,
       "css": null,
-      "stands_in": "LinkText",
-      "reason": "A scene is a film frame and has no links."
+      "stands_in": null,
+      "reason": "A scene is a film frame and has no links. The web player has none either."
     },
     {
       "path": "color.role.muted",

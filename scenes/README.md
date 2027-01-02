@@ -730,11 +730,13 @@ UI project is getting (plan
   import of `@qontinui/design-tokens` at a pinned commit, the palette authority
   that the style guide (`../style/guide.yaml`) names. The source adds only what
   that package does not state: the font's registered name, the sizes, corners
-  and margin that the scenes ship (`in_use`), and what a scene does not have
-  (`undeclared`, with the reason). Three of those sizes are products in the code
-  (caption x 0.85, caption x 0.9 and title x 0.75), recorded as the pixels that
-  a frame shows. An agent chose the four **main colours** and their names. Nobody
-  has confirmed them.
+  and margin that the scenes ship (`in_use`), each colour role or typeface that
+  neither a scene nor the web player has, such as a link colour (`without`), and
+  anything else with no value here (`undeclared`), both with the reason. The
+  colours of the web player's buttons are undeclared, because Remotion sets
+  them. Three sizes are products in the code (caption x 0.85, caption x 0.9 and
+  title x 0.75), recorded as the pixels that a frame shows. An agent chose the
+  four **main colours** and their names. Nobody has confirmed them.
 - `design/assets.json`: every picture and font, with its origin and licence.
   Media is in `assets/media/`. Goldens and the HyperFrames comparison frames are
   listed as excluded.

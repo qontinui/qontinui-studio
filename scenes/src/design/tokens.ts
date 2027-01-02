@@ -358,15 +358,10 @@ export const vars = {
 } as const;
 export const undeclared = [
   "budgets.shell.max_pinned_share",
-  "color.role.accent-text",
   "color.role.control",
   "color.role.control-text",
-  "color.role.field",
-  "color.role.field-text",
-  "color.role.link",
   "layout.breakpoint.md",
   "layout.shell.bar",
   "space.depth",
-  "space.scale",
-  "type.family.mono"
+  "space.scale"
 ] as const;
