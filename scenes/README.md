@@ -711,6 +711,15 @@ pnpm goldens:update   # golden.test.ts with UPDATE_GOLDENS=1: rewrites the reduc
 # inspect the PNGs, then commit them (and the .sha256 files) with the change
 ```
 
+Adding or removing a golden also changes `design/compiled.json`, which counts
+the goldens that git tracks. So run `git add` first, then compile (the install
+is below), and commit the result with the goldens:
+
+```sh
+git add tests/golden/__goldens__
+design/kit/node_modules/.bin/design-kit compile --root .
+```
+
 ## Design source and media
 
 `design/` records this package's style and files in the layout every Qontinui
@@ -739,10 +748,11 @@ from the source. CI runs `compile --check` and `assets check` with the kit
 pinned in `design/kit/`. After you change a value or a file:
 
 ```sh
-kit=$(mktemp -d) && cp design/kit/package*.json "$kit" && npm ci --prefix "$kit"
-"$kit"/node_modules/.bin/design-kit assets sync --root .   # after a file changed
-"$kit"/node_modules/.bin/design-kit compile --root .
-"$kit"/node_modules/.bin/design-kit assets check --root .
+npm ci --prefix design/kit
+git add assets/media                                           # a new file first: the kit reads what git tracks
+design/kit/node_modules/.bin/design-kit assets sync --root .   # after a file changed
+design/kit/node_modules/.bin/design-kit compile --root .
+design/kit/node_modules/.bin/design-kit assets check --root .
 ```
 
 The style guide and its icons (`../style/`) stay the studio's own. They are

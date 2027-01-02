@@ -91,21 +91,14 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       # The design source and the list of pictures and fonts (scenes/README.md
-      # "Design source and media"). The kit is installed outside scenes/, so it
-      # is never a dependency of the package.
+      # "Design source and media"). The kit is installed in design/kit/, with a
+      # lock file of its own, so it is never a dependency of the package.
       - name: Install design-kit (pinned by scenes/design/kit/package-lock.json)
-        run: |
-          set -euo pipefail
-          kit="$RUNNER_TEMP/design-kit"
-          mkdir -p "$kit"
-          cp design/kit/package.json design/kit/package-lock.json "$kit"/
-          npm ci --prefix "$kit" --no-audit --no-fund
-          echo "DESIGN_KIT=$kit/node_modules/.bin/design-kit" >> "$GITHUB_ENV"
+        run: npm ci --prefix design/kit --no-audit --no-fund
       - name: Design source is compiled (compile --check)
         env:
           DESIGN_KIT_CACHE: ${{ runner.temp }}/design-kit-cache
-        run: |
-          "$DESIGN_KIT" compile --check --root .
+        run: design/kit/node_modules/.bin/design-kit compile --check --root .
       # With a base, a file that is new must state its origin and licence. A
       # push to main has no base.
       - name: Every picture and font is listed (assets check)
@@ -113,6 +106,7 @@ jobs:
           PR_BASE: ${{ github.base_ref }}
         run: |
           set -euo pipefail
+          kit=design/kit/node_modules/.bin/design-kit
           base=""
           case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
             pull_request:*) base="$PR_BASE" ;;
@@ -120,9 +114,9 @@ jobs:
           esac
           if [ -n "$base" ]; then
             git fetch --no-tags --depth=1 origin "+refs/heads/$base:refs/remotes/origin/$base"
-            "$DESIGN_KIT" assets check --root . --base "origin/$base"
+            "$kit" assets check --root . --base "origin/$base"
           else
-            "$DESIGN_KIT" assets check --root .
+            "$kit" assets check --root .
           fi
 
   golden-frame:

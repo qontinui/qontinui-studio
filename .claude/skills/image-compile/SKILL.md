@@ -76,10 +76,9 @@ is the directory that holds both `<slots_dir>` and `design/` (in qontinui-web:
 no record: skip this. Otherwise, with the kit version the app pins:
 
 ```bash
-kit=$(mktemp -d)
-cp <APP>/design/kit/package.json <APP>/design/kit/package-lock.json "$kit"/
-npm ci --prefix "$kit" --no-audit --no-fund
-(cd <APP> && "$kit"/node_modules/.bin/design-kit compile --root . --out src/config)
+cd <APP>
+npm ci --prefix design/kit --no-audit --no-fund
+design/kit/node_modules/.bin/design-kit compile --root . --out src/config
 ```
 
 `--out` is the app's own: take it from its CI step that runs `compile --check`
@@ -158,6 +157,5 @@ with the FINAL step. Never stop without it.
 FINAL (on every path): with `A` = `bash <WS>/qontinui-claude-config/scripts/allocate-worktree.sh --root <WS> --done --path`:
 if you opened the PR from W, run `A <W>`; otherwise `A <W> --abandon`. If Q was
 allocated, `A <Q> --abandon` (you never change Q). Never merge the PR, never
-force-push, never touch a file outside W except the alt-text JSON and the
-temporary directory the design kit is installed in, and never
+force-push, never touch a file outside W except the alt-text JSON, and never
 run studio compile without `--changed`.
